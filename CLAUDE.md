@@ -18,12 +18,14 @@ RECURSOS/
 │   ├── iPhone_11_Pro/ … iPhone_18_Pro_Max/   # una carpeta por modelo, mismo esquema
 │   ├── catalogo.json                 # fuente de verdad: modelo, rutas, resolución, URL, licencia
 │   └── _indice_visual.jpg            # hoja de contacto (trasera + frontal de cada modelo)
-├── ACCESORIOS/                       # AirPods, cargadores y fundas (ver "Accesorios" más abajo)
+├── ACCESORIOS/                       # AirPods, cargadores, fundas, glass y garantía (ver "Accesorios" más abajo)
 │   ├── AirPods_Pro_3/
 │   │   ├── AirPods_Pro_3_media_vuelta.mov / .webm / _preview.mp4   # giro 3D, mismo formato que los iPhone
 │   │   ├── AirPods_Pro_3_frontal.png / _trasera.png               # primer y último cuadro del giro
 │   │   └── AirPods_Pro_3_oficial.png                              # foto oficial de la Apple Store
 │   ├── Cargador_20W_USB-C/ · Cargador_MagSafe/ · Funda_Silicona_iPhone_18_Pro_Max_Magenta/
+│   ├── Glass_iPhone_18_Pro_Max/      # _animacion.mov/.webm/_preview.mp4 + _inicio.png / _final.png
+│   ├── Garantia_Escrita/             # _animacion.* + _final.png, _hoja.png (certificado plano), _sello.png
 │   ├── catalogo.json
 │   └── _indice_visual.jpg
 └── _scripts/
@@ -38,7 +40,10 @@ RECURSOS/
     ├── modelos_accesorios.py    # modelos 3D a medida de los cargadores 20W y MagSafe (Blender)
     ├── blanco_neutro.py         # quita el tinte de la iluminación en accesorios blancos (cargadores)
     ├── funda_silicona.py        # funda de silicona construida sobre el modelo 3D oficial del iPhone
-    └── funda_post.py            # calibra el color de la funda (silicona, pantalla, meseta) contra la foto oficial
+    ├── funda_post.py            # calibra el color de la funda (silicona, pantalla, meseta) contra la foto oficial
+    ├── escena_glass.py          # glass que se apoya sobre la pantalla (lo carga anim_media_vuelta.py con ESCENA=)
+    ├── hoja_garantia.py         # diseño del certificado de garantía y del sello (PNG)
+    └── anim_garantia.py         # animación 3D de la hoja de garantía con el sello (Blender)
 ```
 
 Todas las imágenes son PNG RGBA con transparencia real, recortadas al contorno del equipo.
@@ -115,11 +120,20 @@ Cuando el guion o el pedido mencionen AirPods, el cargador o la funda, usá `REC
 | cargador, cubo, 20W, USB-C | `Cargador_20W_USB-C` | modelado a medida con las proporciones de las fotos oficiales |
 | MagSafe, cargador inalámbrico | `Cargador_MagSafe` | modelado a medida con las proporciones de las fotos oficiales |
 | funda, case | `Funda_Silicona_iPhone_18_Pro_Max_Magenta` | funda a medida sobre el iPhone 18 Pro Max oficial |
+| glass, vidrio templado, protector de pantalla, mica | `Glass_iPhone_18_Pro_Max` | glass a medida sobre el iPhone 18 Pro Max oficial |
+| garantía, certificado | `Garantia_Escrita` | hoja A4 en 3D con diseño propio y sello dorado |
 
 - Las animaciones `_media_vuelta` tienen el mismo formato que las de los iPhone (1,6 s, 48 cuadros a 30 fps,
   1080×1920, `.mov` ProRes 4444 o `.webm` VP9 con alfa) y se usan igual: congelar el último cuadro o invertir.
 - `_frontal.png`/`_trasera.png` son el primer y el último cuadro del giro (render 3D); `_oficial.png` es la
   foto de producto de la Apple Store: usala cuando el plano pida la imagen "de catálogo".
+- Glass y garantía no son "media vuelta": su video es `<Clave>_animacion.*` (2,4 s, cuadros 0 a 72 a 30 fps, 1080×1920,
+  con alfa) y la línea de tiempo por cuadro está en `catalogo.json` (`linea_de_tiempo_cuadros`). El glass llega,
+  se apoya sobre la pantalla y lo cruza un brillo; la garantía entra girando, cae el sello con ✓ y brilla.
+  Para alargar, congelá el último cuadro. `Garantia_Escrita_hoja.png` es el certificado plano (sin sello) y
+  `_sello.png` el sello solo: sirven para armar la garantía en 2D o con otro movimiento.
+- La hoja de garantía es genérica (campos en blanco, sin marca ni plazos). Si piden el logo o el nombre de la
+  tienda, regenerala con `hoja_garantia.py` (agregalo ahí) y volvé a correr `anim_garantia.py`.
 - La funda es Magenta para el 18 Pro Max: no la uses para otro modelo ni otro color. Si piden otra funda,
   generala con `funda_silicona.py` sobre el USDZ de ese modelo (ver el docstring) o avisá que falta.
 - Los cargadores y la funda son recreaciones 3D (Apple no publica esos modelos): en anuncios pagos donde el

@@ -6,13 +6,17 @@ Biblioteca de accesorios Apple: RECURSOS/ACCESORIOS/<Accesorio>/
   <Accesorio>_oficial.png                               foto oficial de la Apple Store (PNG RGBA)
 y genera RECURSOS/ACCESORIOS/catalogo.json + _indice_visual.jpg.
 
-Las animaciones se generan con anim_media_vuelta.py (Blender):
-  AirPods Pro 3 ............ modelo 3D oficial de Apple (AR Quick Look)
-  Cargadores 20W y MagSafe . modelos 3D a medida (modelos_accesorios.py), proporciones de las fotos oficiales
-  Funda de silicona ........ funda a medida (funda_silicona.py) sobre el modelo 3D oficial del iPhone 18 Pro Max
+Las animaciones se generan con Blender:
+  AirPods Pro 3 ............ modelo 3D oficial de Apple (AR Quick Look)            anim_media_vuelta.py
+  Cargadores 20W y MagSafe . modelos 3D a medida (modelos_accesorios.py)           anim_media_vuelta.py
+  Funda de silicona ........ funda a medida (funda_silicona.py) sobre el 18 Pro Max anim_media_vuelta.py
+  Glass (vidrio templado) .. se apoya sobre la pantalla del 18 Pro Max             anim_media_vuelta.py + escena_glass.py
+  Hoja de garantía ......... certificado con sello (hoja_garantia.py)              anim_garantia.py
+Los dos últimos no son "media vuelta": su video se llama <Clave>_animacion.* y sus imágenes fijas son
+_inicio/_final (primer y último cuadro); la garantía suma la hoja y el sello planos (_hoja.png, _sello.png).
 
 uso: python3 RECURSOS/_scripts/accesorios.py --cuadros DIR [--solo Clave ...]
-     (DIR/<Accesorio>[_c]/0000.png ... 0048.png; sin --cuadros sólo rehace catálogo e índice)
+     (DIR/<Accesorio>[_c]/0000.png ...; sin --cuadros sólo rehace catálogo e índice)
 """
 import argparse, datetime as dt, json, subprocess, sys
 from pathlib import Path
@@ -60,12 +64,44 @@ ACCESORIOS = {
                      + " + RECURSOS/_scripts/funda_silicona.py",
         "vistas": {"frontal": "iPhone 18 Pro Max de frente con la funda", "trasera": "Dorso de la funda Magenta"},
     },
+    "Glass_iPhone_18_Pro_Max": {
+        "nombre": "Glass (vidrio templado / protector de pantalla) en el iPhone 18 Pro Max", "oficial": None,
+        "alias": ["glass", "vidrio templado", "templado", "protector de pantalla", "protector", "mica", "vidrio"],
+        "metodo_3d": "Glass modelado a medida (escena_glass.py) sobre el modelo 3D oficial del iPhone 18 Pro Max: "
+                     "0,4 mm de espesor, canto 2.5D y borde negro de 1,9 mm; llega flotando, se apoya sobre la "
+                     "pantalla y lo cruza una franja de luz",
+        "fuente_3d": AR.format("iphone-18-pro/2026/591df885-5ee2-4173-86e6-401021249f7c/ar/iphone-18-pro-e-sim.usdz")
+                     + " + RECURSOS/_scripts/escena_glass.py",
+        "animacion": "animacion", "cuadros_fijos": {"inicio": "0000", "final": "0072"},
+        "linea_de_tiempo": {"0-32": "el glass llega flotando delante del equipo y se alinea",
+                            "32-40": "se apoya sobre la pantalla", "44-62": "franja de luz en diagonal",
+                            "62-72": "quieto (congelar el último cuadro para alargar)"},
+        "vistas": {"inicio": "Glass flotando delante del iPhone (primer cuadro)",
+                   "final": "Glass colocado en el iPhone 18 Pro Max (último cuadro)"},
+    },
+    "Garantia_Escrita": {
+        "nombre": "Hoja de garantía escrita (certificado con sello)", "oficial": None,
+        "alias": ["garantía", "garantia", "garantía escrita", "certificado de garantía", "certificado"],
+        "metodo_3d": "Hoja A4 en 3D (anim_garantia.py) con el certificado diseñado en hoja_garantia.py: entra "
+                     "girando y se aplana, cae el sello dorado con ✓ y un reflejo de luz cruza la hoja",
+        "fuente_3d": "RECURSOS/_scripts/hoja_garantia.py + RECURSOS/_scripts/anim_garantia.py",
+        "animacion": "animacion", "cuadros_fijos": {"final": "0072"},
+        "linea_de_tiempo": {"0-30": "la hoja entra desde abajo girando y se endereza",
+                            "32-46": "el sello dorado cae sobre la hoja", "48-68": "reflejo de luz que hace brillar el sello",
+                            "68-72": "quieta (congelar el último cuadro para alargar)"},
+        "vistas": {"final": "Hoja con el sello, en 3D (último cuadro)",
+                   "hoja": "Certificado plano sin sello, A4 (para usar como gráfico 2D)",
+                   "sello": "Sello dorado con ✓ solo, fondo transparente"},
+        "licencia": {"titular_derechos": "Diseño propio generado para esta biblioteca (sin marcas de terceros)",
+                     "uso_previsto_permitido": "Libre para videos y anuncios propios. El texto es genérico: los "
+                                               "campos quedan en blanco y no promete plazos ni condiciones."},
+    },
 }
 LICENCIA = {
     "titular_derechos": "Apple Inc. (productos, fotos y modelos 3D oficiales)",
     "uso_previsto_permitido": "Uso nominativo/editorial: identificar el producto en reseñas, comparativas, "
                               "tutoriales y contenido de venta de productos Apple, sin sugerir patrocinio de Apple.",
-    "precaucion": "Los modelos a medida (cargadores y funda) son recreaciones 3D del producto real. Para "
+    "precaucion": "Los modelos a medida (cargadores, funda y glass) son recreaciones 3D del producto real. Para "
                   "publicidad paga con el producto como protagonista, revisar las pautas de marca de Apple.",
 }
 
@@ -110,18 +146,21 @@ def main():
                 cat.append(previo[clave])
             continue
         e = {"accesorio": a["nombre"], "clave": clave, "carpeta": f"RECURSOS/ACCESORIOS/{clave}", "alias": a["alias"],
-             "metodo_3d": a["metodo_3d"], "fuente_3d": a["fuente_3d"], "licencia": LICENCIA, "imagenes": {}}
+             "metodo_3d": a["metodo_3d"], "fuente_3d": a["fuente_3d"], "licencia": a.get("licencia", LICENCIA), "imagenes": {}}
+        if "linea_de_tiempo" in a:
+            e["linea_de_tiempo_cuadros"] = a["linea_de_tiempo"]
         if args.cuadros:
             fr = Path(args.cuadros) / f"{clave}_c"
             fr = fr if fr.exists() else Path(args.cuadros) / clave
-            for vista, n in (("frontal", "0000"), ("trasera", "0048")):
+            for vista, n in a.get("cuadros_fijos", {"frontal": "0000", "trasera": "0048"}).items():
                 if (fr / f"{n}.png").exists():
                     guardar_png(recortar(Image.open(fr / f"{n}.png").convert("RGBA")), d / f"{clave}_{vista}.png")
         of = d / f"{clave}_oficial.png"
-        if not of.exists():
+        if a["oficial"] and not of.exists():
             im = Image.open(__import__("io").BytesIO(descargar(STORE.format(a["oficial"])))).convert("RGBA")
             guardar_png(recortar(quitar_linea_piso(recortar(im))), of)
-        for vista in ("frontal", "trasera", "oficial"):
+        vistas = list(a["vistas"]) + (["oficial"] if a["oficial"] else [])
+        for vista in vistas:
             p = d / f"{clave}_{vista}.png"
             if p.exists():
                 im = Image.open(p)
@@ -131,14 +170,15 @@ def main():
                     "transparencia": analizar_alfa(im),
                     "url_original": STORE.format(a["oficial"]) if vista == "oficial" else None,
                 }
-        base = d / f"{clave}_media_vuelta"
+        nombre_anim = a.get("animacion", "media_vuelta")
+        base = d / f"{clave}_{nombre_anim}"
         if Path(f"{base}.webm").exists():
-            e["animacion_media_vuelta"] = {"mov_prores4444_alfa": f"RECURSOS/ACCESORIOS/{clave}/{base.name}.mov",
+            e[f"animacion_{nombre_anim}" if nombre_anim != "animacion" else "animacion"] = {"mov_prores4444_alfa": f"RECURSOS/ACCESORIOS/{clave}/{base.name}.mov",
                                            "webm_vp9_alfa": f"RECURSOS/ACCESORIOS/{clave}/{base.name}.webm",
                                            "preview_mp4": f"RECURSOS/ACCESORIOS/{clave}/{base.name}_preview.mp4",
                                            **info_video(f"{base}.webm")}
         cat.append(e)
-        print("✓", clave, list(e["imagenes"]), "animación" if "animacion_media_vuelta" in e else "")
+        print("✓", clave, list(e["imagenes"]), "animación" if any(k.startswith("animacion") for k in e) else "")
     (DEST / "catalogo.json").write_text(json.dumps({
         "biblioteca": "RECURSOS/ACCESORIOS", "generado": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
         "script": "RECURSOS/_scripts/accesorios.py", "accesorios": cat}, ensure_ascii=False, indent=2) + "\n")
@@ -151,7 +191,9 @@ def main():
     try: f = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 15)
     except OSError: f = ImageFont.load_default()
     for i, e in enumerate(cat):
-        for j, v in enumerate(("oficial", "frontal", "trasera")):
+        orden = sorted(e["imagenes"], key=lambda v: ("oficial", "frontal", "trasera", "inicio", "final", "hoja", "sello").index(v)
+                       if v in ("oficial", "frontal", "trasera", "inicio", "final", "hoja", "sello") else 9)[:3]
+        for j, v in enumerate(orden):
             if v in e["imagenes"]:
                 im = Image.open(RAIZ.parent / e["imagenes"][v]["ruta"]).convert("RGBA"); im.thumbnail((cw - 30, ch - 30))
                 hoja.paste(im, (j * cw + (cw - im.width) // 2, i * (ch + pie) + (ch - im.height) // 2), im)

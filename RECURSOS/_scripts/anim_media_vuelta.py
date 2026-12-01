@@ -8,7 +8,7 @@ Se ejecuta con el Python de Blender (módulo bpy):
 Variables de entorno: EXPO (exposición en stops), HIDE (mallas a ocultar, separadas por coma),
 KEEP (en archivos con dos equipos, el objeto raíz del que se anima), EXTRA_USD (geometría adicional, p. ej. una funda), TEX_DIR (PNG de las texturas HEIC),
 INVERTIR (invierte la detección pantalla/trasera), FRAME (sólo ese cuadro, para pruebas), GIRO (grados, por defecto 180), INCL (inclinación
-de cámara en grados, por defecto 4).
+de cámara en grados, por defecto 4), ESCENA (script que agrega objetos y animación propios, p. ej. escena_glass.py).
 """
 import sys, os, math
 import bpy, mathutils
@@ -181,9 +181,12 @@ r.image_settings.file_format = 'PNG'; r.image_settings.color_mode = 'RGBA'; r.im
 sc.view_settings.view_transform = 'Standard'; sc.view_settings.look = 'None'
 sc.view_settings.exposure = float(os.environ.get('EXPO', '0'))
 
+if os.environ.get('ESCENA'):  # escena adicional (p. ej. escena_glass.py): corre con estas variables globales
+    exec(open(os.environ['ESCENA']).read(), globals())
+
 only = os.environ.get('FRAME')
 rng = os.environ.get('RANGO')  # p. ej. "0-3"
-if only: frames = [int(only)]
+if only: frames = [int(x) for x in only.split(',')]
 elif rng: a_, b_ = map(int, rng.split('-')); frames = range(a_, b_ + 1)
 else: frames = range(sc.frame_start, sc.frame_end + 1)
 import time
