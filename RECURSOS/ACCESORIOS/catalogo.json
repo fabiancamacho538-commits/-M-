@@ -1,6 +1,6 @@
 {
   "biblioteca": "RECURSOS/ACCESORIOS",
-  "generado": "2026-11-28T17:26:27+00:00",
+  "generado": "2026-12-01T16:54:12+00:00",
   "script": "RECURSOS/_scripts/accesorios.py",
   "accesorios": [
     {
@@ -287,6 +287,78 @@
         "cuadros": 49,
         "fps": 30,
         "duracion_s": 1.63
+      }
+    },
+    {
+      "accesorio": "Hoja de garantía escrita (certificado con sello)",
+      "clave": "Garantia_Escrita",
+      "carpeta": "RECURSOS/ACCESORIOS/Garantia_Escrita",
+      "alias": [
+        "garantía",
+        "garantia",
+        "garantía escrita",
+        "certificado de garantía",
+        "certificado"
+      ],
+      "metodo_3d": "Hoja A4 en 3D (anim_garantia.py) con el certificado diseñado en hoja_garantia.py: entra girando y se aplana, cae el sello dorado con ✓ y un reflejo de luz cruza la hoja",
+      "fuente_3d": "RECURSOS/_scripts/hoja_garantia.py + RECURSOS/_scripts/anim_garantia.py",
+      "licencia": {
+        "titular_derechos": "Diseño propio generado para esta biblioteca (sin marcas de terceros)",
+        "uso_previsto_permitido": "Libre para videos y anuncios propios. El texto es genérico: los campos quedan en blanco y no promete plazos ni condiciones."
+      },
+      "imagenes": {
+        "final": {
+          "ruta": "RECURSOS/ACCESORIOS/Garantia_Escrita/Garantia_Escrita_final.png",
+          "resolucion": "941x1279",
+          "descripcion": "Hoja con el sello, en 3D (último cuadro)",
+          "transparencia": {
+            "tiene_canal_alfa": true,
+            "pct_transparente": 7.16,
+            "pct_opaco": 92.38,
+            "pct_semitransparente": 0.46,
+            "esquinas_transparentes": true,
+            "transparencia_real": true
+          },
+          "url_original": null
+        },
+        "hoja": {
+          "ruta": "RECURSOS/ACCESORIOS/Garantia_Escrita/Garantia_Escrita_hoja.png",
+          "resolucion": "2000x2828",
+          "descripcion": "Certificado plano sin sello, A4 (para usar como gráfico 2D)",
+          "transparencia": {
+            "tiene_canal_alfa": false
+          },
+          "url_original": null
+        },
+        "sello": {
+          "ruta": "RECURSOS/ACCESORIOS/Garantia_Escrita/Garantia_Escrita_sello.png",
+          "resolucion": "1134x1134",
+          "descripcion": "Sello dorado con ✓ solo, fondo transparente",
+          "transparencia": {
+            "tiene_canal_alfa": true,
+            "pct_transparente": 24.11,
+            "pct_opaco": 74.73,
+            "pct_semitransparente": 1.16,
+            "esquinas_transparentes": true,
+            "transparencia_real": true
+          },
+          "url_original": null
+        }
+      },
+      "linea_de_tiempo_cuadros": {
+        "0-30": "la hoja entra desde abajo girando y se endereza",
+        "32-46": "el sello dorado cae sobre la hoja",
+        "48-68": "reflejo de luz que hace brillar el sello",
+        "68-72": "quieta (congelar el último cuadro para alargar)"
+      },
+      "animacion": {
+        "mov_prores4444_alfa": "RECURSOS/ACCESORIOS/Garantia_Escrita/Garantia_Escrita_animacion.mov",
+        "webm_vp9_alfa": "RECURSOS/ACCESORIOS/Garantia_Escrita/Garantia_Escrita_animacion.webm",
+        "preview_mp4": "RECURSOS/ACCESORIOS/Garantia_Escrita/Garantia_Escrita_animacion_preview.mp4",
+        "resolucion": "1080x1920",
+        "cuadros": 73,
+        "fps": 30,
+        "duracion_s": 2.43
       }
     }
   ]
