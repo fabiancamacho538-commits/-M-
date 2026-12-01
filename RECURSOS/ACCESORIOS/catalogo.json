@@ -1,6 +1,6 @@
 {
   "biblioteca": "RECURSOS/ACCESORIOS",
-  "generado": "2026-12-01T16:54:12+00:00",
+  "generado": "2026-12-01T17:06:23+00:00",
   "script": "RECURSOS/_scripts/accesorios.py",
   "accesorios": [
     {
@@ -17,7 +17,7 @@
       "licencia": {
         "titular_derechos": "Apple Inc. (productos, fotos y modelos 3D oficiales)",
         "uso_previsto_permitido": "Uso nominativo/editorial: identificar el producto en reseñas, comparativas, tutoriales y contenido de venta de productos Apple, sin sugerir patrocinio de Apple.",
-        "precaucion": "Los modelos a medida (cargadores y funda) son recreaciones 3D del producto real. Para publicidad paga con el producto como protagonista, revisar las pautas de marca de Apple."
+        "precaucion": "Los modelos a medida (cargadores, funda y glass) son recreaciones 3D del producto real. Para publicidad paga con el producto como protagonista, revisar las pautas de marca de Apple."
       },
       "imagenes": {
         "frontal": {
@@ -90,7 +90,7 @@
       "licencia": {
         "titular_derechos": "Apple Inc. (productos, fotos y modelos 3D oficiales)",
         "uso_previsto_permitido": "Uso nominativo/editorial: identificar el producto en reseñas, comparativas, tutoriales y contenido de venta de productos Apple, sin sugerir patrocinio de Apple.",
-        "precaucion": "Los modelos a medida (cargadores y funda) son recreaciones 3D del producto real. Para publicidad paga con el producto como protagonista, revisar las pautas de marca de Apple."
+        "precaucion": "Los modelos a medida (cargadores, funda y glass) son recreaciones 3D del producto real. Para publicidad paga con el producto como protagonista, revisar las pautas de marca de Apple."
       },
       "imagenes": {
         "frontal": {
@@ -161,7 +161,7 @@
       "licencia": {
         "titular_derechos": "Apple Inc. (productos, fotos y modelos 3D oficiales)",
         "uso_previsto_permitido": "Uso nominativo/editorial: identificar el producto en reseñas, comparativas, tutoriales y contenido de venta de productos Apple, sin sugerir patrocinio de Apple.",
-        "precaucion": "Los modelos a medida (cargadores y funda) son recreaciones 3D del producto real. Para publicidad paga con el producto como protagonista, revisar las pautas de marca de Apple."
+        "precaucion": "Los modelos a medida (cargadores, funda y glass) son recreaciones 3D del producto real. Para publicidad paga con el producto como protagonista, revisar las pautas de marca de Apple."
       },
       "imagenes": {
         "frontal": {
@@ -233,7 +233,7 @@
       "licencia": {
         "titular_derechos": "Apple Inc. (productos, fotos y modelos 3D oficiales)",
         "uso_previsto_permitido": "Uso nominativo/editorial: identificar el producto en reseñas, comparativas, tutoriales y contenido de venta de productos Apple, sin sugerir patrocinio de Apple.",
-        "precaucion": "Los modelos a medida (cargadores y funda) son recreaciones 3D del producto real. Para publicidad paga con el producto como protagonista, revisar las pautas de marca de Apple."
+        "precaucion": "Los modelos a medida (cargadores, funda y glass) son recreaciones 3D del producto real. Para publicidad paga con el producto como protagonista, revisar las pautas de marca de Apple."
       },
       "imagenes": {
         "frontal": {
@@ -287,6 +287,72 @@
         "cuadros": 49,
         "fps": 30,
         "duracion_s": 1.63
+      }
+    },
+    {
+      "accesorio": "Glass (vidrio templado / protector de pantalla) en el iPhone 18 Pro Max",
+      "clave": "Glass_iPhone_18_Pro_Max",
+      "carpeta": "RECURSOS/ACCESORIOS/Glass_iPhone_18_Pro_Max",
+      "alias": [
+        "glass",
+        "vidrio templado",
+        "templado",
+        "protector de pantalla",
+        "protector",
+        "mica",
+        "vidrio"
+      ],
+      "metodo_3d": "Glass modelado a medida (escena_glass.py) sobre el modelo 3D oficial del iPhone 18 Pro Max: 0,4 mm de espesor, canto 2.5D y borde negro de 1,9 mm; llega flotando, se apoya sobre la pantalla y lo cruza una franja de luz",
+      "fuente_3d": "https://www.apple.com/105/media/us/iphone-18-pro/2026/591df885-5ee2-4173-86e6-401021249f7c/ar/iphone-18-pro-e-sim.usdz + RECURSOS/_scripts/escena_glass.py",
+      "licencia": {
+        "titular_derechos": "Apple Inc. (productos, fotos y modelos 3D oficiales)",
+        "uso_previsto_permitido": "Uso nominativo/editorial: identificar el producto en reseñas, comparativas, tutoriales y contenido de venta de productos Apple, sin sugerir patrocinio de Apple.",
+        "precaucion": "Los modelos a medida (cargadores, funda y glass) son recreaciones 3D del producto real. Para publicidad paga con el producto como protagonista, revisar las pautas de marca de Apple."
+      },
+      "imagenes": {
+        "inicio": {
+          "ruta": "RECURSOS/ACCESORIOS/Glass_iPhone_18_Pro_Max/Glass_iPhone_18_Pro_Max_inicio.png",
+          "resolucion": "648x1371",
+          "descripcion": "Glass flotando delante del iPhone (primer cuadro)",
+          "transparencia": {
+            "tiene_canal_alfa": true,
+            "pct_transparente": 8.03,
+            "pct_opaco": 87.44,
+            "pct_semitransparente": 4.53,
+            "esquinas_transparentes": true,
+            "transparencia_real": true
+          },
+          "url_original": null
+        },
+        "final": {
+          "ruta": "RECURSOS/ACCESORIOS/Glass_iPhone_18_Pro_Max/Glass_iPhone_18_Pro_Max_final.png",
+          "resolucion": "626x1290",
+          "descripcion": "Glass colocado en el iPhone 18 Pro Max (último cuadro)",
+          "transparencia": {
+            "tiene_canal_alfa": true,
+            "pct_transparente": 5.65,
+            "pct_opaco": 93.76,
+            "pct_semitransparente": 0.59,
+            "esquinas_transparentes": true,
+            "transparencia_real": true
+          },
+          "url_original": null
+        }
+      },
+      "linea_de_tiempo_cuadros": {
+        "0-32": "el glass llega flotando delante del equipo y se alinea",
+        "32-40": "se apoya sobre la pantalla",
+        "44-62": "franja de luz en diagonal",
+        "62-72": "quieto (congelar el último cuadro para alargar)"
+      },
+      "animacion": {
+        "mov_prores4444_alfa": "RECURSOS/ACCESORIOS/Glass_iPhone_18_Pro_Max/Glass_iPhone_18_Pro_Max_animacion.mov",
+        "webm_vp9_alfa": "RECURSOS/ACCESORIOS/Glass_iPhone_18_Pro_Max/Glass_iPhone_18_Pro_Max_animacion.webm",
+        "preview_mp4": "RECURSOS/ACCESORIOS/Glass_iPhone_18_Pro_Max/Glass_iPhone_18_Pro_Max_animacion_preview.mp4",
+        "resolucion": "1080x1920",
+        "cuadros": 73,
+        "fps": 30,
+        "duracion_s": 2.43
       }
     },
     {
