@@ -9,11 +9,13 @@ y genera RECURSOS/ACCESORIOS/catalogo.json + _indice_visual.jpg.
 Las animaciones se generan con Blender:
   AirPods Pro 3 ............ modelo 3D oficial de Apple (AR Quick Look)            anim_media_vuelta.py
   Cargadores 20W y MagSafe . modelos 3D a medida (modelos_accesorios.py)           anim_media_vuelta.py
+  Cable USB-C trenzado ..... modelo 3D a medida (modelos_accesorios.py)            anim_media_vuelta.py (GIRO=360 LINEAL=1)
   Funda de silicona ........ funda a medida (funda_silicona.py) sobre el 18 Pro Max anim_media_vuelta.py
   Glass (vidrio templado) .. se apoya sobre la pantalla del 18 Pro Max             anim_media_vuelta.py + escena_glass.py
   Hoja de garantía ......... certificado con sello (hoja_garantia.py)              anim_garantia.py
 Los dos últimos no son "media vuelta": su video se llama <Clave>_animacion.* y sus imágenes fijas son
 _inicio/_final (primer y último cuadro); la garantía suma la hoja y el sello planos (_hoja.png, _sello.png).
+El cable gira una vuelta entera en bucle: su video se llama <Clave>_giro_360.* (120 cuadros, 4 s).
 
 uso: python3 RECURSOS/_scripts/accesorios.py --cuadros DIR [--solo Clave ...]
      (DIR/<Accesorio>[_c]/0000.png ...; sin --cuadros sólo rehace catálogo e índice)
@@ -53,6 +55,20 @@ ACCESORIOS = {
                      "aro de aluminio, cable y conector USB-C, según las fotos oficiales MGD74, _AV2 y _AV3",
         "fuente_3d": "RECURSOS/_scripts/modelos_accesorios.py (cargador_magsafe)",
         "vistas": {"frontal": "Cara blanca de carga", "trasera": "Dorso de aluminio"},
+    },
+    "Cable_USB-C_Trenzado": {
+        "nombre": "Cable de carga USB-C trenzado de Apple, 60 W, 1 m (MQKJ3AM/A)", "oficial": "MQKJ3",
+        "alias": ["cable", "cable cargador", "cable de carga", "cable usb-c", "cable usb c", "cable trenzado",
+                  "cable del cargador", "cable del iphone", "cable de apple"],
+        "metodo_3d": "Modelo 3D hecho a medida con Blender (Apple no publica modelo 3D): cable trenzado blanco de "
+                     "3,6 mm enrollado en 3 vueltas, con los dos conectores USB-C colgando; gira 360° sobre su eje "
+                     "vertical a velocidad constante (bucle sin cortes)",
+        "fuente_3d": "RECURSOS/_scripts/modelos_accesorios.py (cable_usbc)",
+        "animacion": "giro_360", "cuadros_fijos": {"frontal": "0000", "trasera": "0060"},
+        "linea_de_tiempo": {"0-119": "vuelta completa de 360° a velocidad constante; el cuadro 119 empalma con "
+                                     "el 0, así que el video se puede repetir en bucle"},
+        "vistas": {"frontal": "Cable enrollado de frente, con los dos conectores USB-C abajo",
+                   "trasera": "El mismo cable girado 180°"},
     },
     "Funda_Silicona_iPhone_18_Pro_Max_Magenta": {
         "nombre": "Funda de silicona con MagSafe para iPhone 18 Pro Max – Magenta (MK904ZM/A)", "oficial": "MK904",

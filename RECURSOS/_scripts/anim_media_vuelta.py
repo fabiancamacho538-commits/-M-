@@ -7,7 +7,8 @@ Se ejecuta con el Python de Blender (módulo bpy):
 
 Variables de entorno: EXPO (exposición en stops), HIDE (mallas a ocultar, separadas por coma),
 KEEP (en archivos con dos equipos, el objeto raíz del que se anima), EXTRA_USD (geometría adicional, p. ej. una funda), TEX_DIR (PNG de las texturas HEIC),
-INVERTIR (invierte la detección pantalla/trasera), FRAME (sólo ese cuadro, para pruebas), GIRO (grados, por defecto 180), INCL (inclinación
+INVERTIR (invierte la detección pantalla/trasera), FRAME (sólo ese cuadro, para pruebas), GIRO (grados, por defecto 180),
+LINEAL (velocidad constante, para giros de 360° en bucle: renderizar 0 a NF-1), INCL (inclinación
 de cámara en grados, por defecto 4), ESCENA (script que agrega objetos y animación propios, p. ej. escena_glass.py).
 """
 import sys, os, math
@@ -166,7 +167,7 @@ piv.rotation_euler = (0, 0, 0); piv.keyframe_insert('rotation_euler', frame=0)
 piv.rotation_euler = (0, 0, giro); piv.keyframe_insert('rotation_euler', frame=NF)
 for fc in (piv.animation_data.action.fcurves if hasattr(piv.animation_data.action, 'fcurves') else []):
     for kp in fc.keyframe_points:
-        kp.interpolation = 'BEZIER'; kp.easing = 'AUTO'
+        kp.interpolation = 'LINEAR' if os.environ.get('LINEAL') else 'BEZIER'; kp.easing = 'AUTO'
 
 r = sc.render
 r.resolution_x, r.resolution_y, r.resolution_percentage = RW, RH, 100

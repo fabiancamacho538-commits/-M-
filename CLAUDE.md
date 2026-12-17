@@ -24,6 +24,7 @@ RECURSOS/
 │   │   ├── AirPods_Pro_3_frontal.png / _trasera.png               # primer y último cuadro del giro
 │   │   └── AirPods_Pro_3_oficial.png                              # foto oficial de la Apple Store
 │   ├── Cargador_20W_USB-C/ · Cargador_MagSafe/ · Funda_Silicona_iPhone_18_Pro_Max_Magenta/
+│   ├── Cable_USB-C_Trenzado/         # _giro_360.mov/.webm/_preview.mp4 (vuelta entera en bucle) + _frontal/_trasera.png
 │   ├── Glass_iPhone_18_Pro_Max/      # _animacion.mov/.webm/_preview.mp4 + _inicio.png / _final.png
 │   ├── Garantia_Escrita/             # _animacion.* + _final.png, _hoja.png (certificado plano), _sello.png
 │   ├── catalogo.json
@@ -37,7 +38,7 @@ RECURSOS/
     ├── extraer_trasera.py       # separa la trasera de una composición oficial trasera+frente
     ├── render_trasera_usdz.py   # render de la trasera desde el modelo 3D (USDZ) de Apple con Blender
     ├── accesorios.py            # accesorios: imágenes fijas, foto oficial, catalogo.json e índice
-    ├── modelos_accesorios.py    # modelos 3D a medida de los cargadores 20W y MagSafe (Blender)
+    ├── modelos_accesorios.py    # modelos 3D a medida de los cargadores 20W y MagSafe y del cable USB-C (Blender)
     ├── blanco_neutro.py         # quita el tinte de la iluminación en accesorios blancos (cargadores)
     ├── funda_silicona.py        # funda de silicona construida sobre el modelo 3D oficial del iPhone
     ├── funda_post.py            # calibra el color de la funda (silicona, pantalla, meseta) contra la foto oficial
@@ -109,9 +110,9 @@ cuando el guion, la transcripción, los subtítulos o el pedido mencionen un mod
 - **HTML / GSAP / Remotion / HyperFrames:** referenciar el PNG por su ruta relativa y animar con
   `transform`, sin rasterizar de nuevo la imagen.
 
-### Accesorios (AirPods, cargador, funda)
+### Accesorios (AirPods, cargador, cable, funda)
 
-Cuando el guion o el pedido mencionen AirPods, el cargador o la funda, usá `RECURSOS/ACCESORIOS/`
+Cuando el guion o el pedido mencionen AirPods, el cargador, el cable o la funda, usá `RECURSOS/ACCESORIOS/`
 (los alias por accesorio están en `catalogo.json`):
 
 | Mención | Carpeta | Origen del 3D |
@@ -119,6 +120,7 @@ Cuando el guion o el pedido mencionen AirPods, el cargador o la funda, usá `REC
 | AirPods Pro / AirPods | `AirPods_Pro_3` | modelo 3D oficial de Apple (AR Quick Look) |
 | cargador, cubo, 20W, USB-C | `Cargador_20W_USB-C` | modelado a medida con las proporciones de las fotos oficiales |
 | MagSafe, cargador inalámbrico | `Cargador_MagSafe` | modelado a medida con las proporciones de las fotos oficiales |
+| cable, cable cargador, cable USB-C | `Cable_USB-C_Trenzado` | modelado a medida: cable trenzado de 1 m (MQKJ3) con dos conectores USB-C |
 | funda, case | `Funda_Silicona_iPhone_18_Pro_Max_Magenta` | funda a medida sobre el iPhone 18 Pro Max oficial |
 | glass, vidrio templado, protector de pantalla, mica | `Glass_iPhone_18_Pro_Max` | glass a medida sobre el iPhone 18 Pro Max oficial |
 | garantía, certificado | `Garantia_Escrita` | hoja A4 en 3D con diseño propio y sello dorado |
@@ -127,6 +129,10 @@ Cuando el guion o el pedido mencionen AirPods, el cargador o la funda, usá `REC
   1080×1920, `.mov` ProRes 4444 o `.webm` VP9 con alfa) y se usan igual: congelar el último cuadro o invertir.
 - `_frontal.png`/`_trasera.png` son el primer y el último cuadro del giro (render 3D); `_oficial.png` es la
   foto de producto de la Apple Store: usala cuando el plano pida la imagen "de catálogo".
+- El cable no es "media vuelta": `Cable_USB-C_Trenzado_giro_360.*` da una vuelta entera de 360° sobre su eje vertical
+  en 4 s (120 cuadros a 30 fps, 1080×1920, con alfa) a velocidad constante. El último cuadro empalma con el primero:
+  poné el video en bucle para que gire todo el tiempo que haga falta. Es el cable USB-C ↔ USB-C (iPhone 15 en
+  adelante); si el video habla de un iPhone con Lightning (14 o anterior), avisá que el conector no coincide.
 - Glass y garantía no son "media vuelta": su video es `<Clave>_animacion.*` (2,4 s, cuadros 0 a 72 a 30 fps, 1080×1920,
   con alfa) y la línea de tiempo por cuadro está en `catalogo.json` (`linea_de_tiempo_cuadros`). El glass llega,
   se apoya sobre la pantalla y lo cruza un brillo; la garantía entra girando, cae el sello con ✓ y brilla.
@@ -136,7 +142,7 @@ Cuando el guion o el pedido mencionen AirPods, el cargador o la funda, usá `REC
   tienda, regenerala con `hoja_garantia.py` (agregalo ahí) y volvé a correr `anim_garantia.py`.
 - La funda es Magenta para el 18 Pro Max: no la uses para otro modelo ni otro color. Si piden otra funda,
   generala con `funda_silicona.py` sobre el USDZ de ese modelo (ver el docstring) o avisá que falta.
-- Los cargadores y la funda son recreaciones 3D (Apple no publica esos modelos): en anuncios pagos donde el
+- Los cargadores, el cable y la funda son recreaciones 3D (Apple no publica esos modelos): en anuncios pagos donde el
   accesorio sea protagonista, preferí `_oficial.png` o fotos propias.
 
 ### Licencia (leer antes de usar en anuncios)
