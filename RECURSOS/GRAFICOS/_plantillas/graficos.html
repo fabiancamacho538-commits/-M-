@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<!--
+  Plantillas de gráficos para edición (complementos de subtítulos). Cada gráfico es una función pura
+  del tiempo: render(t) dibuja el estado exacto en el segundo t, sin animaciones CSS, para que el
+  render cuadro por cuadro (render_graficos.mjs) sea determinista. Parámetros en window.P:
+    tipo, variante, color (principal), colorTexto (auto si falta), texto, texto2, duracion, ancho
+  Cada tipo define: tam(P) -> [ancho, alto], entrada (s), salida (s) y dibujar(svg, e, s, t) donde
+  e = progreso de la entrada (0..1) y s = progreso de la salida (0..1).
+-->
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: Inter; font-weight: 500; src: url(../_fuentes/Inter-500.ttf); }
+@font-face { font-family: Inter; font-weight: 700; src: url(../_fuentes/Inter-700.ttf); }
+@font-face { font-family: Inter; font-weight: 800; src: url(../_fuentes/Inter-800.ttf); }
+html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; }
+svg { display: block; }
+text { font-family: Inter, sans-serif; }
+</style></head>
+<body>
+<svg id="lienzo" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const mix = (a, b, x) => a + (b - a) * x;
+// curvas de animación (todas de 0 a 1)
+const E = {
+  salidaSuave: x => 1 - Math.pow(1 - clamp(x), 4),                 // ≈ cubic-bezier(0.22, 1, 0.36, 1)
+  entradaSuave: x => Math.pow(clamp(x), 3),
+  inOut: x => { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; },
+  rebote: (x, s = 1.45) => { x = clamp(x) - 1; return 1 + (s + 1) * x * x * x + s * x * x; },  // easeOutBack
+  resorte: x => { x = clamp(x); return 1 - Math.exp(-6.5 * x) * Math.cos(2 * Math.PI * 1.1 * x) * (1 - x) - 0 * x; },
+  haciaAtras: (x, s = 1.6) => { x = clamp(x); return (s + 1) * x * x * x - s * x * x; },     // easeInBack
+};
+// tramo: progreso local de x dentro de [a, b]
+const tramo = (x, a, b) => clamp((x - a) / (b - a));
+
+function el(tag, attrs = {}, padre) {
+  const n = document.createElementNS(NS, tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (padre) padre.appendChild(n);
+  return n;
+}
+function luminancia(hex) {
+  const v = hex.replace('#', ''); const c = [0, 2, 4].map(i => parseInt(v.substr(i, 2), 16) / 255)
+    .map(u => u <= 0.03928 ? u / 12.92 : Math.pow((u + 0.055) / 1.055, 2.4));
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+}
+// trazo que se dibuja (d: 0..1 visible desde el inicio) y se borra desde el inicio (b: 0..1)
+function trazo(path, d, b = 0) {
+  const L = path.getTotalLength();
+  path.setAttribute('stroke-dasharray', `${L} ${L}`);
+  path.setAttribute('stroke-dashoffset', b > 0 ? -L * b : L * (1 - d));
+  path.setAttribute('opacity', (d <= 0.001 || b >= 0.999) ? 0 : 1);
+}
+function sombra(defs, id, op = 0.28, blur = 14, dy = 8) {
+  const f = el('filter', { id, x: '-30%', y: '-30%', width: '160%', height: '180%' }, defs);
+  el('feDropShadow', { dx: 0, dy, stdDeviation: blur, 'flood-color': '#000', 'flood-opacity': op }, f);
+  return `url(#${id})`;
+}
+
+const TIPOS = {
+  // 1. Marcador: barra redondeada que se pinta detrás de una palabra, de izquierda a derecha
+  marcador: {
+    tam: P => [P.ancho || 1000, 240], entrada: 0.5, salida: 0.35, duracion: 1.8,
+    dibujar(g, e, s, P, W, H) {
+      const x0 = 40, x1 = W - 40, h = 132, y = (H - h) / 2;
+      const ini = mix(x0, x1, E.salidaSuave(s) * (s > 0 ? 1 : 0));
+      const fin = mix(x0, x1, E.salidaSuave(e));
+      const k = mix(0.82, 1, E.salidaSuave(tramo(e, 0, 0.7)));
+      const grp = el('g', { transform: `translate(${W / 2} ${H / 2}) skewX(-6) scale(1 ${k}) translate(${-W / 2} ${-H / 2})` }, g);
+      if (fin - ini > 1) el('rect', { x: ini, y, width: fin - ini, height: h, rx: 24, fill: P.color, opacity: 0.92 }, grp);
+    },
+  },
+  // 2. Subrayado: línea que se dibuja debajo de una palabra (variante recto u ondulado)
+  subrayado: {
+    tam: P => [P.ancho || 1000, 150], entrada: 0.5, salida: 0.32, duracion: 1.8,
+    dibujar(g, e, s, P, W, H) {
+      let d;
+      if (P.variante === 'ondulado') {
+        const n = Math.max(4, Math.round((W - 120) / 110)); const paso = (W - 120) / n; d = `M60 75`;
+        for (let i = 0; i < n; i++) d += ` q ${paso / 4} ${i % 2 ? 22 : -22} ${paso / 2} 0 t ${paso / 2} 0`;
+      } else d = `M60 84 Q ${W / 2} 62 ${W - 60} 78`;
+      const p = el('path', { d, fill: 'none', stroke: P.color, 'stroke-width': 15, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
+      trazo(p, E.salidaSuave(e), E.inOut(s));
+    },
+  },
+  // 3. Círculo: óvalo trazado a mano alzada (pero limpio) alrededor de una palabra o detalle
+  circulo: {
+    tam: P => [P.ancho || 1000, Math.round((P.ancho || 1000) * 0.46)], entrada: 0.7, salida: 0.4, duracion: 2.0,
+    dibujar(g, e, s, P, W, H) {
+      const cx = W / 2, cy = H / 2, rx = W / 2 - 40, ry = H / 2 - 36, pts = [];
+      const a0 = -Math.PI * 0.92, giro = Math.PI * 2.12;
+      for (let i = 0; i <= 160; i++) {
+        const u = i / 160, a = a0 + giro * u;
+        const r = 1 - 0.045 * u + 0.012 * Math.sin(3 * a);            // la vuelta cierra un poco adentro
+        const x = rx * r * Math.cos(a), y = ry * r * Math.sin(a), rot = -0.05;
+        pts.push([cx + x * Math.cos(rot) - y * Math.sin(rot), cy + x * Math.sin(rot) + y * Math.cos(rot)]);
+      }
+      const p = el('path', { d: 'M' + pts.map(q => q.map(v => v.toFixed(2)).join(' ')).join(' L'), fill: 'none',
+        stroke: P.color, 'stroke-width': 13, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
+      trazo(p, E.inOut(e) * 0.35 + E.salidaSuave(e) * 0.65, E.inOut(s));
+    },
+  },
+  // 4. Caja: fondo redondeado para el subtítulo, se estira desde el centro; texto opcional encima
+  caja: {
+    tam: P => [(P.ancho || 920) + 80, 260], entrada: 0.55, salida: 0.3, duracion: 2.2,
+    dibujar(g, e, s, P, W, H, defs) {
+      const w0 = W - 80, h0 = 150;
+      const sx = mix(0.25, 1, E.rebote(tramo(e, 0, 1), 1.1)) * mix(1, 0.9, E.entradaSuave(s));
+      const sy = mix(0.55, 1, E.salidaSuave(tramo(e, 0, 0.8))) * mix(1, 0.9, E.entradaSuave(s));
+      const op = tramo(e, 0, 0.25) * (1 - E.entradaSuave(s));
+      const w = w0 * sx, h = h0 * sy;
+      const sb = sombra(defs, 'sb', 0.2, 18, 14);
+      el('rect', { x: (W - w) / 2, y: (H - h) / 2, width: w, height: h, rx: Math.min(30, h / 2), fill: P.color, opacity: op, filter: sb }, g);
+      if (P.texto) {
+        const clip = el('clipPath', { id: 'cc' }, defs);
+        el('rect', { x: (W - w) / 2, y: (H - h) / 2, width: w, height: h, rx: Math.min(30, h / 2) }, clip);
+        const te = E.salidaSuave(tramo(e, 0.3, 1)), ts = E.entradaSuave(tramo(s, 0, 0.7));
+        el('text', { x: W / 2, y: H / 2 + 26 + mix(40, 0, te) - 30 * ts, 'text-anchor': 'middle', 'font-size': 72, 'font-weight': 700,
+          fill: P.colorTexto, opacity: te * (1 - ts), 'clip-path': 'url(#cc)', 'letter-spacing': '-1' }, g).textContent = P.texto;
+      }
+    },
+  },
+  // 5. Flecha: cuerpo curvo que se dibuja y punta que aparece con rebote (variante curva o recta)
+  flecha: {
+    tam: P => [700, 700], entrada: 0.65, salida: 0.35, duracion: 1.8,
+    dibujar(g, e, s, P, W, H) {
+      const d = P.variante === 'recta' ? 'M140 560 L540 160' : 'M120 590 C 150 360, 300 190, 555 165';
+      const cuerpo = el('path', { d, fill: 'none', stroke: P.color, 'stroke-width': 15, 'stroke-linecap': 'round' }, g);
+      const L = cuerpo.getTotalLength();
+      const pd = E.salidaSuave(tramo(e, 0, 0.75)), pb = E.inOut(s);
+      trazo(cuerpo, pd, pb);
+      const fin = cuerpo.getPointAtLength(L), ant = cuerpo.getPointAtLength(L - 4);
+      const ang = Math.atan2(fin.y - ant.y, fin.x - ant.x) * 180 / Math.PI;
+      const k = E.rebote(tramo(e, 0.55, 1), 2.2) * (1 - E.haciaAtras(tramo(s, 0.55, 1), 1.4));
+      if (k > 0.01) {
+        const pt = el('g', { transform: `translate(${fin.x} ${fin.y}) rotate(${ang}) scale(${k})` }, g);
+        el('path', { d: 'M -62 -46 L 0 0 L -62 46', fill: 'none', stroke: P.color, 'stroke-width': 15,
+          'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, pt);
+      }
+    },
+  },
+  // 6. Ícono: insignia circular que aparece con rebote y el ícono se dibuja adentro
+  icono: {
+    tam: P => [420, 420], entrada: 0.7, salida: 0.3, duracion: 1.6,
+    dibujar(g, e, s, P, W, H, defs) {
+      const k = E.rebote(tramo(e, 0, 0.6), 1.7) * (1 - E.haciaAtras(s, 1.7));
+      if (k <= 0.001) return;
+      const sb = sombra(defs, 'si', 0.22, 18, 14);
+      const grp = el('g', { transform: `translate(${W / 2} ${H / 2}) scale(${Math.max(0, k)})` }, g);
+      el('circle', { r: 150, fill: P.color, filter: sb }, grp);
+      const ic = el('g', { fill: 'none', stroke: P.colorTexto, 'stroke-width': 18, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, grp);
+      const pd = E.salidaSuave(tramo(e, 0.25, 0.95));
+      const linea = (d, a = 0, b = 1) => trazo(el('path', { d }, ic), tramo(pd, a, b));
+      const v = P.variante || 'check';
+      if (v === 'check') linea('M -62 4 L -18 48 L 66 -44');
+      else if (v === 'cruz') { linea('M -50 -50 L 50 50', 0, 0.6); linea('M 50 -50 L -50 50', 0.4, 1); }
+      else if (v === 'bateria') {
+        linea('M -78 -42 L 60 -42 Q 72 -42 72 -30 L 72 30 Q 72 42 60 42 L -78 42 Q -90 42 -90 30 L -90 -30 Q -90 -42 -78 -42 Z', 0, 0.6);
+        linea('M 96 -16 L 96 16', 0.5, 0.65);
+        for (let i = 0; i < 3; i++) {   // barras de carga que se llenan una tras otra
+          const f = E.salidaSuave(tramo(pd, 0.55 + i * 0.13, 0.75 + i * 0.13));
+          if (f > 0) el('rect', { x: -70 + i * 44, y: -24, width: 34, height: 48, rx: 6, fill: P.colorTexto, stroke: 'none',
+            transform: `translate(${-53 + i * 44} 0) scale(1 ${f}) translate(${53 - i * 44} 0)` }, ic);
+        }
+      } else if (v === 'garantia') {
+        linea('M 0 -88 L 72 -60 L 72 -6 C 72 44 40 74 0 92 C -40 74 -72 44 -72 -6 L -72 -60 Z', 0, 0.65);
+        linea('M -32 2 L -8 26 L 36 -22', 0.6, 1);
+      } else if (v === 'rayo') linea('M 18 -92 L -48 10 L 4 10 L -14 92 L 52 -12 L 0 -12 Z');
+      else if (v === 'camara') {
+        linea('M -84 -38 Q -84 -54 -68 -54 L -34 -54 L -22 -74 L 22 -74 L 34 -54 L 68 -54 Q 84 -54 84 -38 L 84 50 Q 84 66 68 66 L -68 66 Q -84 66 -84 50 Z', 0, 0.7);
+        trazo(el('circle', { cx: 0, cy: 6, r: 34, transform: 'rotate(-90 0 6)' }, ic), tramo(pd, 0.5, 1));
+      }
+    },
+  },
+  // 7. Precio / etiqueta: píldora con texto grande, entra con rebote y la cruza un brillo
+  precio: {
+    tam(P) { return [Math.max(520, Math.round(this.medir(P, document.getElementById('lienzo')) + 330)), P.texto2 ? 420 : 340]; },
+    entrada: 0.6, salida: 0.3, duracion: 2.2,
+    medir(P, g) {
+      const t = el('text', { 'font-size': 128, 'font-weight': 800, 'letter-spacing': '-3' }, g); t.textContent = P.texto || '$999';
+      const w = t.getComputedTextLength(); t.remove(); return w;
+    },
+    dibujar(g, e, s, P, W, H, defs) {
+      const tw = this.medir(P, g), w = Math.min(W - 60, tw + 130), h = P.texto2 ? 262 : 190, cy = H / 2;
+      const k = mix(0.5, 1, E.rebote(tramo(e, 0, 0.7), 1.6)) * mix(1, 0.85, E.entradaSuave(s));
+      const op = tramo(e, 0, 0.2) * (1 - E.entradaSuave(s));
+      const rot = mix(-9, -3, E.salidaSuave(tramo(e, 0, 0.8)));
+      const rx = Math.min(h / 2, 95);
+      const sb = sombra(defs, 'sp', 0.22, 18, 14);
+      const grp = el('g', { transform: `translate(${W / 2} ${cy}) rotate(${rot}) scale(${k})`, opacity: op }, g);
+      el('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx, fill: P.color, filter: sb }, grp);
+      const clip = el('clipPath', { id: 'cp' }, defs);
+      el('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx }, clip);
+      // brillo diagonal que cruza la etiqueta una vez
+      const bx = mix(-w / 2 - 160, w / 2 + 160, E.inOut(tramo(e, 0.55, 1)));
+      if (e > 0.55 && e < 1) {
+        const gr = el('linearGradient', { id: 'gb', x1: 0, x2: 1 }, defs);
+        [[0, 0], [0.5, 0.55], [1, 0]].forEach(([o, a]) => el('stop', { offset: o, 'stop-color': '#fff', 'stop-opacity': a }, gr));
+        const gc = el('g', { 'clip-path': 'url(#cp)' }, grp);   // el recorte va en el grupo: si no, hereda la inclinación
+        el('rect', { x: bx - 70, y: -h, width: 140, height: h * 2, fill: 'url(#gb)', transform: `skewX(-20)` }, gc);
+      }
+      el('text', { x: 0, y: P.texto2 ? 82 : 46, 'text-anchor': 'middle', 'font-size': 128, 'font-weight': 800, fill: P.colorTexto,
+        'letter-spacing': '-3' }, grp).textContent = P.texto || '$999';
+      if (P.texto2) {   // precio anterior, chico y tachado, dentro de la etiqueta
+        const t2 = E.salidaSuave(tramo(e, 0.35, 0.9));
+        const tx = el('text', { x: 0, y: -50, 'text-anchor': 'middle', 'font-size': 58, 'font-weight': 700,
+          fill: P.colorTexto, opacity: 0.6 * t2 }, grp);
+        tx.textContent = P.texto2;
+        const l = tx.getComputedTextLength();
+        el('line', { x1: -l / 2 - 6, y1: -69, x2: mix(-l / 2 - 6, l / 2 + 6, E.salidaSuave(tramo(e, 0.6, 1))), y2: -69,
+          stroke: P.colorTexto, 'stroke-width': 7, 'stroke-linecap': 'round', opacity: 0.75 * t2 }, grp);
+      }
+    },
+  },
+  // 8. Énfasis: tres rayitas que salen disparadas alrededor de una palabra (variante derecha o izquierda)
+  enfasis: {
+    tam: P => [420, 420], entrada: 0.45, salida: 0.3, duracion: 1.2,
+    dibujar(g, e, s, P, W, H) {
+      const esp = P.variante === 'izquierda' ? -1 : 1;
+      const grp = el('g', { transform: `translate(${W / 2 + esp * -90} ${H / 2 + 90}) scale(${esp} 1)`,
+        stroke: P.color, 'stroke-width': 17, 'stroke-linecap': 'round' }, g);
+      [[-90, 0], [-45, 0.07], [0, 0.14]].forEach(([a, dl], i) => {
+        const r1 = 62, r2 = i === 1 ? 178 : 162;
+        const pe = E.salidaSuave(tramo(e, dl, dl + 0.75)), ps = E.salidaSuave(tramo(s, dl * 0.6, dl * 0.6 + 0.85));
+        const a0 = mix(r1, r2, ps), a1 = mix(r1, r2, pe);
+        if (a1 - a0 < 0.5) return;
+        const c = Math.cos(a * Math.PI / 180), sn = Math.sin(a * Math.PI / 180);
+        el('line', { x1: c * a0, y1: sn * a0, x2: c * a1, y2: sn * a1 }, grp);
+      });
+    },
+  },
+};
+
+// API para el renderizador
+window.preparar = function (P) {
+  const T = TIPOS[P.tipo]; if (!T) throw new Error('tipo desconocido: ' + P.tipo);
+  P.color = P.color || '#0A84FF';
+  P.colorTexto = P.colorTexto || (luminancia(P.color) > 0.42 ? '#111111' : '#FFFFFF');
+  P.duracion = Math.max(P.duracion || T.duracion, T.entrada + T.salida + 0.1);  // siempre entra y sale completo
+  window.P = P; window.T = T;
+  const [W, H] = T.tam.call(T, P); const svg = document.getElementById('lienzo');
+  svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  return { ancho: W, alto: H, duracion: P.duracion, entrada: T.entrada, salida: T.salida, colorTexto: P.colorTexto };
+};
+window.render = function (t) {
+  const P = window.P, T = window.T, svg = document.getElementById('lienzo');
+  const W = +svg.getAttribute('width'), H = +svg.getAttribute('height');
+  while (svg.firstChild) svg.removeChild(svg.firstChild);
+  const defs = el('defs', {}, svg), g = el('g', {}, svg);
+  const e = tramo(t, 0, T.entrada), s = tramo(t, P.duracion - T.salida, P.duracion);
+  T.dibujar(g, e, s, P, W, H, defs);
+};
+</script>
+</body></html>

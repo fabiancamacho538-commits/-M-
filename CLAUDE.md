@@ -29,6 +29,13 @@ RECURSOS/
 │   ├── Garantia_Escrita/             # _animacion.* + _final.png, _hoja.png (certificado plano), _sello.png
 │   ├── catalogo.json
 │   └── _indice_visual.jpg
+├── GRAFICOS/                         # complementos de subtítulos con el color de cada video (ver "Gráficos" más abajo)
+│   ├── marcador/ · subrayado/ · circulo/ · caja/ · flecha/ · icono/ · precio/ · enfasis/   # versiones en blanco
+│   ├── _plantillas/graficos.html     # las 8 plantillas animadas (SVG, función del tiempo)
+│   ├── _fuentes/                     # Inter 500/700/800 (licencia OFL)
+│   ├── catalogo.json
+│   ├── _indice_visual.jpg            # hoja de muestra: cada gráfico en blanco, azul, rosa y amarillo
+│   └── _demo.mp4                     # ejemplo de uso con subtítulos (1080×1920)
 └── _scripts/
     ├── buscar_iphone.py         # detecta modelos de iPhone en un texto y devuelve su PNG
     ├── descargar_iphones.py     # frontales: descarga, verifica (AppleDB + Pillow), optimiza
@@ -44,7 +51,9 @@ RECURSOS/
     ├── funda_post.py            # calibra el color de la funda (silicona, pantalla, meseta) contra la foto oficial
     ├── escena_glass.py          # glass que se apoya sobre la pantalla (lo carga anim_media_vuelta.py con ESCENA=)
     ├── hoja_garantia.py         # diseño del certificado de garantía y del sello (PNG)
-    └── anim_garantia.py         # animación 3D de la hoja de garantía con el sello (Blender)
+    ├── anim_garantia.py         # animación 3D de la hoja de garantía con el sello (Blender)
+    ├── graficos.py              # gráficos de edición: generar con color, color del video, sugerir desde un SRT
+    └── render_graficos.mjs      # render cuadro por cuadro de las plantillas con Chromium (lo usa graficos.py)
 ```
 
 Todas las imágenes son PNG RGBA con transparencia real, recortadas al contorno del equipo.
@@ -144,6 +153,48 @@ Cuando el guion o el pedido mencionen AirPods, el cargador, el cable o la funda,
   generala con `funda_silicona.py` sobre el USDZ de ese modelo (ver el docstring) o avisá que falta.
 - Los cargadores, el cable y la funda son recreaciones 3D (Apple no publica esos modelos): en anuncios pagos donde el
   accesorio sea protagonista, preferí `_oficial.png` o fotos propias.
+
+## Gráficos de edición (complementos de subtítulos)
+
+`RECURSOS/GRAFICOS/` tiene 8 gráficos animados de estilo minimalista (trazos limpios, curvas suaves, Inter),
+con entrada, tramo quieto y salida, desenfoque de movimiento y fondo transparente. **El color no es fijo:**
+en cada edición generá el gráfico con el color que corresponda; las versiones guardadas en blanco sirven
+sólo como vista rápida o para videos oscuros.
+
+| Tipo | Variantes | Para qué | Tamaño (px) |
+|---|---|---|---|
+| `marcador` | — | resaltador detrás de la palabra clave (capa debajo del texto) | `--ancho` x 240 |
+| `subrayado` | `recto`, `ondulado` | línea que se dibuja bajo una palabra | `--ancho` x 150 |
+| `circulo` | — | óvalo a mano alzada alrededor de una palabra o un detalle | `--ancho` x 0,46·ancho |
+| `caja` | — | fondo redondeado del subtítulo; con `--texto` es un cartel con texto | (`--ancho`+80) x 260 |
+| `flecha` | `curva`, `recta` | señalar algo; apunta arriba a la derecha: rotala o espejala | 700 x 700 |
+| `icono` | `check`, `cruz`, `bateria`, `garantia`, `rayo`, `camara` | insignia al lado del subtítulo | 420 x 420 |
+| `precio` | — | precio u oferta (`--texto "$999"`, `--texto2 "$1.199"` tachado arriba) | se ajusta al texto |
+| `enfasis` | `derecha`, `izquierda` | tres rayitas que remarcan una palabra (en su esquina superior) | 420 x 420 |
+
+Flujo en una edición:
+1. **Elegir el color**, en este orden: el que pida el usuario o el de su marca; el color del iPhone o accesorio
+   que aparece en ese momento; o el acento del propio video: `python3 RECURSOS/_scripts/graficos.py color video.mp4`.
+   El color del texto o del ícono interior se calcula solo (oscuro sobre colores claros, blanco sobre oscuros);
+   forzalo con `--color-texto`. Usá **un solo color de acento** en todo el video para que se vea prolijo.
+2. **Ubicar los momentos:** `python3 RECURSOS/_scripts/graficos.py sugerir subtitulos.srt` propone tipo, variante,
+   tiempos y, para precios, el texto. Es una sugerencia: no pongas un gráfico en cada subtítulo
+   (como guía, uno cada 4–6 s como máximo) y no tapes la cara ni el producto.
+3. **Generar** cada uno con la duración del subtítulo (el tramo quieto se estira; entrada y salida no cambian):
+   ```bash
+   python3 RECURSOS/_scripts/graficos.py generar icono --variante bateria --color "#30D158" --duracion 2.4 --salida proyecto/graficos
+   python3 RECURSOS/_scripts/graficos.py generar precio --texto '$999' --texto2 '$1.199' --color "#FFD60A" --salida proyecto/graficos
+   python3 RECURSOS/_scripts/graficos.py generar marcador --ancho 520 --color-de-video video.mp4 --salida proyecto/graficos
+   ```
+   Devuelve JSON con `.mov` (ProRes 4444 con alfa), `.webm` (VP9 con alfa), `_preview.mp4`, `_quieto.png`
+   (`--cuadros` suma la secuencia PNG), la resolución y `entrada_s` / `salida_desde_s`.
+4. **Sincronizar:** el gráfico arranca 0,1–0,15 s antes de que se diga la palabra y su salida termina con el subtítulo.
+   Para el ancho de `marcador`, `subrayado`, `circulo` y `caja`, medí la palabra o la frase ya renderizada
+   (ancho + 80 a 120 px). Para 4K usá `--escala 2`.
+
+Los textos de `caja` y `precio` usan Inter; para otra tipografía, agregala en `_fuentes/` y en el `@font-face`
+de la plantilla. Para un gráfico nuevo, agregá un tipo en `TIPOS` (graficos.html) y en `CATALOGO` (graficos.py),
+y corré `python3 RECURSOS/_scripts/graficos.py biblioteca`. Todo es diseño propio: libre para videos y anuncios.
 
 ### Licencia (leer antes de usar en anuncios)
 
