@@ -173,8 +173,11 @@ def main():
                     guardar_png(recortar(Image.open(fr / f"{n}.png").convert("RGBA")), d / f"{clave}_{vista}.png")
         of = d / f"{clave}_oficial.png"
         if a["oficial"] and not of.exists():
-            im = Image.open(__import__("io").BytesIO(descargar(STORE.format(a["oficial"])))).convert("RGBA")
-            guardar_png(recortar(quitar_linea_piso(recortar(im))), of)
+            try:
+                im = Image.open(__import__("io").BytesIO(descargar(STORE.format(a["oficial"])))).convert("RGBA")
+                guardar_png(recortar(quitar_linea_piso(recortar(im))), of)
+            except RuntimeError as err:  # sin acceso a la Apple Store: sigue sin la foto oficial
+                print("  ⚠ sin foto oficial:", err)
         vistas = list(a["vistas"]) + (["oficial"] if a["oficial"] else [])
         for vista in vistas:
             p = d / f"{clave}_{vista}.png"

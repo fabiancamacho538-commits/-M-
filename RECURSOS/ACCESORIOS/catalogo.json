@@ -1,6 +1,6 @@
 {
   "biblioteca": "RECURSOS/ACCESORIOS",
-  "generado": "2026-12-01T17:06:23+00:00",
+  "generado": "2026-12-17T21:02:13+00:00",
   "script": "RECURSOS/_scripts/accesorios.py",
   "accesorios": [
     {
@@ -215,6 +215,71 @@
         "cuadros": 49,
         "fps": 30,
         "duracion_s": 1.63
+      }
+    },
+    {
+      "accesorio": "Cable de carga USB-C trenzado de Apple, 60 W, 1 m (MQKJ3AM/A)",
+      "clave": "Cable_USB-C_Trenzado",
+      "carpeta": "RECURSOS/ACCESORIOS/Cable_USB-C_Trenzado",
+      "alias": [
+        "cable",
+        "cable cargador",
+        "cable de carga",
+        "cable usb-c",
+        "cable usb c",
+        "cable trenzado",
+        "cable del cargador",
+        "cable del iphone",
+        "cable de apple"
+      ],
+      "metodo_3d": "Modelo 3D hecho a medida con Blender (Apple no publica modelo 3D): cable trenzado blanco de 3,6 mm enrollado en 3 vueltas, con los dos conectores USB-C colgando; gira 360° sobre su eje vertical a velocidad constante (bucle sin cortes)",
+      "fuente_3d": "RECURSOS/_scripts/modelos_accesorios.py (cable_usbc)",
+      "licencia": {
+        "titular_derechos": "Apple Inc. (productos, fotos y modelos 3D oficiales)",
+        "uso_previsto_permitido": "Uso nominativo/editorial: identificar el producto en reseñas, comparativas, tutoriales y contenido de venta de productos Apple, sin sugerir patrocinio de Apple.",
+        "precaucion": "Los modelos a medida (cargadores, funda y glass) son recreaciones 3D del producto real. Para publicidad paga con el producto como protagonista, revisar las pautas de marca de Apple."
+      },
+      "imagenes": {
+        "frontal": {
+          "ruta": "RECURSOS/ACCESORIOS/Cable_USB-C_Trenzado/Cable_USB-C_Trenzado_frontal.png",
+          "resolucion": "487x1544",
+          "descripcion": "Cable enrollado de frente, con los dos conectores USB-C abajo",
+          "transparencia": {
+            "tiene_canal_alfa": true,
+            "pct_transparente": 78.25,
+            "pct_opaco": 20.36,
+            "pct_semitransparente": 1.38,
+            "esquinas_transparentes": true,
+            "transparencia_real": true
+          },
+          "url_original": null
+        },
+        "trasera": {
+          "ruta": "RECURSOS/ACCESORIOS/Cable_USB-C_Trenzado/Cable_USB-C_Trenzado_trasera.png",
+          "resolucion": "493x1515",
+          "descripcion": "El mismo cable girado 180°",
+          "transparencia": {
+            "tiene_canal_alfa": true,
+            "pct_transparente": 77.7,
+            "pct_opaco": 20.85,
+            "pct_semitransparente": 1.45,
+            "esquinas_transparentes": true,
+            "transparencia_real": true
+          },
+          "url_original": null
+        }
+      },
+      "linea_de_tiempo_cuadros": {
+        "0-119": "vuelta completa de 360° a velocidad constante; el cuadro 119 empalma con el 0, así que el video se puede repetir en bucle"
+      },
+      "animacion_giro_360": {
+        "mov_prores4444_alfa": "RECURSOS/ACCESORIOS/Cable_USB-C_Trenzado/Cable_USB-C_Trenzado_giro_360.mov",
+        "webm_vp9_alfa": "RECURSOS/ACCESORIOS/Cable_USB-C_Trenzado/Cable_USB-C_Trenzado_giro_360.webm",
+        "preview_mp4": "RECURSOS/ACCESORIOS/Cable_USB-C_Trenzado/Cable_USB-C_Trenzado_giro_360_preview.mp4",
+        "resolucion": "1080x1920",
+        "cuadros": 120,
+        "fps": 30,
+        "duracion_s": 4.0
       }
     },
     {
