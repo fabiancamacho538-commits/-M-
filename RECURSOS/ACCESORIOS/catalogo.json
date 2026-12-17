@@ -1,6 +1,6 @@
 {
   "biblioteca": "RECURSOS/ACCESORIOS",
-  "generado": "2026-12-17T21:02:13+00:00",
+  "generado": "2026-12-17T21:24:46+00:00",
   "script": "RECURSOS/_scripts/accesorios.py",
   "accesorios": [
     {
@@ -267,6 +267,20 @@
             "transparencia_real": true
           },
           "url_original": null
+        },
+        "oficial": {
+          "ruta": "RECURSOS/ACCESORIOS/Cable_USB-C_Trenzado/Cable_USB-C_Trenzado_oficial.png",
+          "resolucion": "4529x4890",
+          "descripcion": "Foto oficial de la Apple Store",
+          "transparencia": {
+            "tiene_canal_alfa": true,
+            "pct_transparente": 78.79,
+            "pct_opaco": 19.04,
+            "pct_semitransparente": 2.17,
+            "esquinas_transparentes": true,
+            "transparencia_real": true
+          },
+          "url_original": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/MQKJ3?scl=1&fmt=png-alpha"
         }
       },
       "linea_de_tiempo_cuadros": {
